@@ -12,6 +12,8 @@ def register(sub):
         choices=(
             "catalog",
             "random",
+            "random16",
+            "position",
             "variants",
             "compression",
             "large",
@@ -75,7 +77,19 @@ def execute(
     elif kind == "random":
         from .random import run
 
-        result = run(widths=widths, seed=1 if seed is None else seed)
+        result = run(widths=widths, seed=2026 if seed is None else seed)
+    elif kind == "random16":
+        from .random import large_samples
+
+        result = large_samples(
+            folder,
+            seeds=range(2027, 2032) if seed is None else (seed,),
+            partition_mib=partition_mib,
+        )
+    elif kind == "position":
+        from .position import run
+
+        result = run(seed=2026 if seed is None else seed)
     elif kind == "variants":
         from .variants import rows, PAPER_NAMES
 

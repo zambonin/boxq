@@ -10,20 +10,15 @@ from ..core.automaton import TableAutomaton
 from .provenance import lookup_digest
 
 
-def run(*, widths=range(3, 10), seed=1):
-    """Keep the prototype's sequential seed-1 stream for widths four to eight.
-
-    Width nine continues the same stream with five samples. Width three is
-    exhaustive and consumes no random numbers. The separate 16-bit experiment
-    uses seed 2026 and the fully verified native builder.
-    """
+def run(*, widths=range(3, 10), seed=2026):
+    """Enumerate width three and draw 200 permutations at each higher width."""
     widths = tuple(sorted(set(widths)))
     if set(widths) - set(range(3, 10)):
         raise ValueError("small random widths must be 3..9")
     rng = np.random.default_rng(seed)
     rows = []
     for n in range(3, max(widths, default=3) + 1):
-        count = 40320 if n == 3 else 200 if n < 8 else 60 if n == 8 else 5
+        count = 40320 if n == 3 else 200
         inputs = (
             permutations(range(8))
             if n == 3
@@ -53,8 +48,34 @@ def run(*, widths=range(3, 10), seed=1):
                     "samples": samples,
                     "count": count,
                     "median": statistics.median(ratios),
+                    "q1": float(np.quantile(ratios, 0.25)),
+                    "q3": float(np.quantile(ratios, 0.75)),
                     "min": min(ratios),
                     "max": max(ratios),
                 }
             )
     return {"rows": rows, "seed": seed, "stream": "one sequential PCG64 stream through widths 4..9"}
+
+
+def large_samples(folder, *, seeds=range(2027, 2032), partition_mib=128):
+    """Measure additional 16-bit permutations without retaining their graphs."""
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+
+    from ..native.build import build
+
+    rows = []
+    for seed in seeds:
+        values = np.random.default_rng(seed).permutation(65536).tolist()
+        with TemporaryDirectory(dir=folder) as tmp:
+            record = build(values, "DDT", Path(tmp) / "graph.qnf", partition_mib=partition_mib)
+        rows.append(
+            {
+                "seed": seed,
+                "input_sha256": lookup_digest(values),
+                "states": record["states"],
+                "ratio": 2**32 / record["states"],
+                "build_seconds": record["build_seconds"],
+            }
+        )
+    return {"rows": rows, "rng": "NumPy PCG64", "verification": "construction only"}

@@ -80,7 +80,7 @@ omits the large experiments and labels the corresponding table exports.
 Individual producers and conventional table exports remain available:
 
     uv run --frozen boxq experiment catalog --output-dir results/
-    uv run --frozen boxq experiment random --output-dir results/ --seed 1
+    uv run --frozen boxq experiment random --output-dir results/ --seed 2026
     uv run --frozen boxq experiment variants --output-dir results/
     uv run --frozen boxq experiment compression --output-dir results/
     uv run --frozen boxq experiment queries --output-dir results/
@@ -89,10 +89,12 @@ Individual producers and conventional table exports remain available:
     uv run --frozen boxq experiment sharing --graph results/large/fi-0000.qnf \
         --output-dir sharing/
 
-The random driver enumerates all 8! permutations at width 3, then uses one
-sequential NumPy PCG64 seed-1 stream: 200 samples at widths 4-7, 60 at width
-8, and 5 at width 9. The separate 16-bit input uses PCG64 seed 2026. Every
-sample retains its lookup, digest and state count.
+The random baseline enumerates the 8! width-three permutations and uses
+one PCG64 stream (seed 2026) for 200 permutations at each width 4–9.
+The fully verified 16-bit sample uses seed 2026. "experiment random16"
+builds the five additional samples (seeds 2027–2031) and retains their
+input digests and state counts. "experiment position" measures 200 row
+shuffles and 1000 pairs of invertible linear maps per S-box.
 
 XZ uses row-major uint8 indices into a sorted value dictionary, without the
 dictionary in the compressed stream, XZ CRC64 and preset 9/extreme. The
