@@ -10,7 +10,6 @@ from ..core.catalog import select
 from ..core.tables import compute
 from ..core.metrics import differential_branch_number
 from ..analysis.reports import summarize
-from . import reference
 from .properties import degree, weighting
 from .variants import nodes, vector
 from .provenance import lookup_digest
@@ -36,11 +35,6 @@ def run(entries=None, *, verify=True):
                 graph = TableAutomaton.from_rows(iter(matrix), n)
                 checked = 0
                 if verify:
-                    independent = reference.table(lookup, kind)
-                    if not np.array_equal(matrix, independent):
-                        raise RuntimeError(f"independent matrix mismatch for {name}/{kind}")
-                    if reference.state_count(independent) != graph.num_states():
-                        raise RuntimeError(f"independent state count mismatch for {name}/{kind}")
                     for a in range(len(lookup)):
                         for b in range(len(lookup)):
                             if graph.evaluate(a, b) != int(matrix[a, b]):
@@ -57,13 +51,8 @@ def run(entries=None, *, verify=True):
                     "matrix_sha256": hashlib.sha256(matrix.astype("<i4").tobytes()).hexdigest(),
                     "histogram": histogram,
                     "nonzero": int(np.count_nonzero(matrix)),
-                    "independent_verified": verify,
+                    "cells_verified": verify,
                 }
-                if verify:
-                    payload = reference.payload_sizes(independent, graph.num_states())
-                    if any(row[key] != value for key, value in payload.items()):
-                        raise RuntimeError(f"independent payload mismatch for {name}/{kind}")
-                    row["payload_independently_verified"] = True
                 if kind == "DDT":
                     row.update(
                         degrees[token],

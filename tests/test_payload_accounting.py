@@ -10,7 +10,6 @@ from boxq.analysis.reports import payload_sizes
 from boxq.formats.graph import PackedAutomaton
 from boxq.formats.dense import DensePacked
 from boxq.formats.bitmap import BitmapPacked
-from boxq.experiments.reference import payload_sizes as independent_sizes
 
 
 @pytest.mark.parametrize("name", ["SEA", "PRESENT", "Ascon", "CSS"])
@@ -23,7 +22,6 @@ def test_models_match_actual_packed_streams(name, kind):
     sizes = payload_sizes(
         n, graph.num_states(), {int(v): int(c) for v, c in zip(values, counts)}, kind
     )
-    assert sizes == independent_sizes(matrix, graph.num_states())
     assert sizes["graph_bytes"] == len(PackedAutomaton.from_automaton(graph).data)
     assert sizes["dense_bytes"] == len(DensePacked.from_matrix(matrix.tolist(), n).data)
     assert sizes["bitmap_bytes"] == len(

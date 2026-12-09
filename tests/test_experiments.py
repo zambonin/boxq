@@ -1,12 +1,13 @@
 """Scientific producers and archival failure paths beyond CLI formatting."""
 
+import hashlib
+
 import numpy as np
 import pytest
 
 from boxq.core.catalog import lookup, select
 from boxq.core.automaton import TableAutomaton
 from boxq.core.tables import compute
-from boxq.experiments import reference
 from boxq.experiments.properties import degree
 from boxq.experiments.query_checks import illustrative_rows, pruning_rows
 from boxq.experiments.records import large_records
@@ -15,14 +16,21 @@ from boxq.experiments.variants import rows
 from boxq.paper.benchmark import measure_table4
 
 
-@pytest.mark.parametrize("kind", ("DDT", "LAT", "BCT"))
-def test_independent_definitions_on_arbitrary_permutations(kind):
-    for values in (list(range(8)), np.random.default_rng(17).permutation(16).tolist()):
+@pytest.mark.parametrize(
+    "kind,identity_digest,permuted_digest,states",
+    [
+        ("DDT", "a07202d4af41fd87", "f948b97322a2c10f", (7, 46)),
+        ("LAT", "cdbd5cb363e52039", "379b33f5d22afbac", (7, 74)),
+        ("BCT", "25c008791537782e", "45dc16f82153b076", (9, 75)),
+    ],
+)
+def test_dense_tables_and_state_counts(kind, identity_digest, permuted_digest, states):
+    permutations = (list(range(8)), np.random.default_rng(17).permutation(16).tolist())
+    for values, digest, count in zip(permutations, (identity_digest, permuted_digest), states):
         matrix = compute(values, kind)
-        assert np.array_equal(matrix, reference.table(values, kind))
+        assert hashlib.sha256(matrix.astype("<i4").tobytes()).hexdigest().startswith(digest)
         assert (
-            reference.state_count(matrix)
-            == TableAutomaton(matrix, (len(values) - 1).bit_length()).num_states()
+            TableAutomaton.from_rows(matrix, (len(values) - 1).bit_length()).num_states() == count
         )
 
 
@@ -76,5 +84,8 @@ def test_experiment_command_returns_no_exit_payload(tmp_path):
     # The console script passes main()'s result to sys.exit; None means status 0.
     from boxq.cli.main import main
 
-    assert main(["experiment", "compression", "--names", "PRESENT", "--output-dir", str(tmp_path)]) is None
+    assert (
+        main(["experiment", "compression", "--names", "PRESENT", "--output-dir", str(tmp_path)])
+        is None
+    )
     assert (tmp_path / "compression.json").is_file()

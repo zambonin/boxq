@@ -1,7 +1,6 @@
 """Archive paper tables, supporting experiments and per-result provenance.
 
-run() orchestrates producers, paper.tables renders their results, and
-experiments.reference provides independent matrix/reduction definitions.
+run() orchestrates producers and paper.tables renders their results.
 Reused records retain their original producer identity and timing environment.
 """
 

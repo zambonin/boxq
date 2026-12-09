@@ -6,7 +6,7 @@ import statistics
 import numpy as np
 
 from ..core.tables import compute
-from .reference import state_count
+from ..core.automaton import TableAutomaton
 from .provenance import lookup_digest
 
 
@@ -33,7 +33,7 @@ def run(*, widths=range(3, 10), seed=1):
         for index, values in enumerate(inputs):
             if n not in widths:
                 continue
-            states = state_count(compute(list(values), "DDT"))
+            states = TableAutomaton.from_rows(compute(list(values), "DDT"), n).num_states()
             samples.append(
                 {
                     "sample": index,

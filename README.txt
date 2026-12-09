@@ -100,12 +100,9 @@ retained .indices.bin can also be compressed with:
 
     xz --format=xz --check=crc64 -9e --stdout AES.indices.bin > AES.indices.xz
 
-The independent NumPy/tuple oracle in experiments/reference.py preserves
-matrix definitions and reductions from the reviewed reference prototype.
-It checks every distinct catalog matrix and graph cell, plus the query
-work counts. Ported drivers replace the original standalone scripts;
-original ZIP files are historical inputs rather than a second executable
-package. The same uv.lock environment runs production and oracle code.
+The catalog run checks every cell of each distinct automaton against the
+dense table. Query counts are checked against direct matrix predicates.
+The test suite also compares modeled payload sizes with serialized data.
 
 An expanded product is a distinct non-pruned (table state, query state,
 depth) triple, including rejected final states; dead transitions and bound
