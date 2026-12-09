@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from ..core.automaton import TableAutomaton
 from ..core.tables import compute
 from ..formats._bits import signed_width
 from .provenance import lookup_digest
@@ -54,7 +55,7 @@ def rows(entries):
     for name, lookup in entries:
         matrix = compute(lookup)
         interleaved = vector(matrix)
-        q = nodes(interleaved)
+        q = TableAutomaton.from_rows(matrix, (len(lookup) - 1).bit_length()).num_states()
         b = nodes(interleaved, arity=2)
         row = nodes(vector(matrix, False))
         values = [int(v) for v in np.unique(matrix)]
@@ -69,6 +70,8 @@ def rows(entries):
                 "quaternary_bytes": (4 * q * max(1, (q - 1).bit_length()) + dictionary_bits + 7)
                 // 8,
                 "binary_bytes": (2 * b * max(1, (b - 1).bit_length()) + dictionary_bits + 7) // 8,
+                "row_major_bytes": (4 * row * max(1, (row - 1).bit_length()) + dictionary_bits + 7)
+                // 8,
                 "binary_full": nodes(interleaved, arity=2, full=True),
                 "crosslevel": nodes(interleaved, crosslevel=True),
             }

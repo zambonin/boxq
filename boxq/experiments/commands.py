@@ -14,6 +14,7 @@ def register(sub):
             "random",
             "random16",
             "position",
+            "storage",
             "variants",
             "compression",
             "large",
@@ -86,6 +87,11 @@ def execute(
             seeds=range(2027, 2032) if seed is None else (seed,),
             partition_mib=partition_mib,
         )
+    elif kind == "storage":
+        from ..core.catalog import SELECTED
+        from .storage import rows
+
+        result = {"rows": rows(select(names or SELECTED))}
     elif kind == "position":
         from .position import run
 
