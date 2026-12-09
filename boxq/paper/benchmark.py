@@ -24,52 +24,48 @@ CASES = (("AES", "fixed"), ("AES", "extremal"), ("CSS", "composite"), ("DryGASCO
 BACKENDS = ("packed", "int32", "indexed", "adaptive")
 
 
-def paper_cases(matrix):
-    """The original Table 4 word-automaton constructors and value predicates.
-
-    The seven illustrative counter queries use a different constructor policy
-    in analysis.queries.presets. Equivalent predicates need not have equal DFA layouts.
-    """
-    import numpy as np
+def paper_queries(n, maximum):
+    """The four timed word constraints, also usable without a dense matrix."""
     from ..core.regex import compile_regex
     from ..core.query import conjoin, hamming_weight_at_most
 
-    n = (len(matrix) - 1).bit_length()
-    x = np.arange(len(matrix))
-    a = x[:, None]
-    w = np.array([int(v).bit_count() for v in x])
-    maximum = int(np.abs(matrix).max())
     threshold = max(1, maximum // 2)
     fixed_word = "".join("[23]" if 5 & (1 << bit) else "[01]" for bit in range(n - 1, -1, -1))
-    return [
-        ("fixed", compile_regex(fixed_word).query(), (a == 5) & (matrix != 0), None),
-        (
-            "extremal",
+    return {
+        "fixed": (compile_regex(fixed_word).query(), None),
+        "extremal": (
             compile_regex(".*").query(
                 accept=lambda v: abs(v) >= maximum,
                 possible=lambda lo, hi: max(abs(lo), abs(hi)) >= maximum,
             ),
-            np.abs(matrix) >= maximum,
             maximum,
         ),
-        (
-            "truncated",
-            compile_regex("[23]{2}.*").query(),
-            (a >= 3 * len(matrix) // 4) & (matrix != 0),
-            None,
-        ),
-        (
-            "composite",
+        "truncated": (compile_regex("[23]{2}.*").query(), None),
+        "composite": (
             conjoin(
                 "composite",
                 compile_regex(".*").query(),
                 hamming_weight_at_most(4),
                 lambda v: abs(v) >= threshold,
             ),
-            (w[:, None] + w[None, :] <= 4) & (np.abs(matrix) >= threshold),
             threshold,
         ),
-    ]
+    }
+
+
+def paper_cases(matrix):
+    n = (len(matrix) - 1).bit_length()
+    maximum = int(np.abs(matrix).max())
+    queries = paper_queries(n, maximum)
+    a = np.arange(len(matrix))[:, None]
+    w = np.array([i.bit_count() for i in range(len(matrix))])
+    masks = {
+        "fixed": (a == 5) & (matrix != 0),
+        "extremal": np.abs(matrix) >= maximum,
+        "truncated": (a >= 3 * len(matrix) // 4) & (matrix != 0),
+        "composite": (w[:, None] + w[None, :] <= 4) & (np.abs(matrix) >= queries["composite"][1]),
+    }
+    return [(name, query, masks[name], threshold) for name, (query, threshold) in queries.items()]
 
 
 def measure(

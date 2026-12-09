@@ -6,8 +6,14 @@ For inputs above nine bits, use the native file builder, not a dense allocation.
 A rectangular lookup (``m != n``) gives a 2^n x 2^m DDT or LAT; ``padded``
 embeds it in the square table that the automaton construction expects.
 """
+
 from __future__ import annotations
 import numpy as np
+
+
+def ddt_row(values, inputs, difference, outputs):
+    """A raw DDT row, usable even when the complete table exceeds memory."""
+    return np.bincount(values ^ values[inputs ^ difference], minlength=outputs)
 
 
 def compute(lookup, kind="DDT", *, raw=False):
@@ -33,7 +39,7 @@ def compute(lookup, kind="DDT", *, raw=False):
     result = np.empty((n, outputs), dtype=np.int32)
     if kind == "DDT":
         for a in range(n):
-            result[a] = np.bincount(lut ^ lut[x ^ a], minlength=outputs)
+            result[a] = ddt_row(lut, x, a, outputs)
     elif kind == "LAT":
         # For each input mask, accumulate input parity by output value,
         # then transform in the output-mask dimension. Works for nonpermutations.

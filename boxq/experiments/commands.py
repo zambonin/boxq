@@ -22,6 +22,10 @@ def register(sub):
             "timing",
             "present",
             "queries",
+            "cross-table",
+            "construction",
+            "ablation",
+            "midori-queries",
         ),
     )
     parser.add_argument("--output-dir", required=True)
@@ -29,6 +33,7 @@ def register(sub):
     parser.add_argument("--widths", nargs="+", type=int, default=list(range(3, 10)))
     parser.add_argument("--seed", type=int)
     parser.add_argument("--partition-mib", type=int, default=128)
+    parser.add_argument("--large-results", help="verified Midori64 build for midori-queries")
     parser.add_argument("--graph", help="verified QNF graph for per-level sharing")
     parser.add_argument("--repeats", type=int, default=15)
     parser.add_argument("--cpu", type=int)
@@ -54,6 +59,7 @@ def execute(
     seed=None,
     partition_mib=128,
     graph=None,
+    large_folder=None,
     repeats=15,
     cpu=None,
 ):
@@ -113,6 +119,17 @@ def execute(
         if not graph:
             raise ValueError("sharing requires --graph")
         result = {"graph_sha256": digest(graph), "metrics": level_statistics(graph)}
+    elif kind in ("cross-table", "construction", "ablation", "midori-queries"):
+        from . import comparisons
+
+        if kind == "cross-table":
+            result = comparisons.cross_table()
+        elif kind == "construction":
+            result = comparisons.construction()
+        elif kind == "ablation":
+            result = comparisons.ablation(repeats, cpu)
+        else:
+            result = comparisons.midori_queries(large_folder or folder / "large", repeats, cpu)
     elif kind == "queries":
         from .query_checks import illustrative_rows, pruning_rows, COUNTER_POLICY
 
@@ -166,6 +183,7 @@ def run(args):
         seed=args.seed,
         partition_mib=args.partition_mib,
         graph=args.graph,
+        large_folder=args.large_results,
         repeats=args.repeats,
         cpu=args.cpu,
     )
