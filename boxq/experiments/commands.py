@@ -26,6 +26,7 @@ def register(sub):
             "construction",
             "ablation",
             "midori-queries",
+            "oxidd",
         ),
     )
     parser.add_argument("--output-dir", required=True)
@@ -130,6 +131,10 @@ def execute(
             result = comparisons.ablation(repeats, cpu)
         else:
             result = comparisons.midori_queries(large_folder or folder / "large", repeats, cpu)
+    elif kind == "oxidd":
+        from .oxidd import run
+
+        result = run(repeats, cpu)
     elif kind == "queries":
         from .query_checks import illustrative_rows, pruning_rows, COUNTER_POLICY
 

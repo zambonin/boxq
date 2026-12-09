@@ -1,6 +1,29 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11"
+
+[[package]]
+name = "boxq"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "numpy" },
+    { name = "oxidd" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = "==2.3.5" },
+    { name = "oxidd", specifier = "==0.13.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = "==9.0.2" }]
 
 [[package]]
 name = "colorama"
@@ -10,25 +33,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/d8/53/6f443c9a4a8358a93
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl", hash = "sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6", size = 25335, upload-time = "2022-10-25T02:36:20.889Z" },
 ]
-
-[[package]]
-name = "boxq"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "numpy" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "numpy", specifier = "==2.3.5" }]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = "==9.0.2" }]
 
 [[package]]
 name = "iniconfig"
@@ -121,6 +125,46 @@ wheels = [
 ]
 
 [[package]]
+name = "oxidd"
+version = "0.13.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/77/92/e659ab339f063f169bfd6d78ce6561ee8324622f73ec5227999af1058de4/oxidd-0.13.0.tar.gz", hash = "sha256:494d9e4ce18d6d5df316bc02ba42e7d7094d14c8f9d9dfde3e315bf5d3708969", size = 2297027, upload-time = "2026-09-28T19:31:26.485Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a2/99/5ad07398c8747dc72ae36d95c54d7495dcb2ab4bc6c5a4b4588ac2d5e3bb/oxidd-0.13.0-cp314-cp314t-macosx_10_12_x86_64.whl", hash = "sha256:0fb96b3d09e6d8c576b6545bc5c28f25d8f611da6b0c0a7061679e1dd1a8a850", size = 591731, upload-time = "2026-09-28T19:30:45.87Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/b5/5fa76807b321e90412a62757a8fa56b8857a2e6a14f04d366e572636e4a1/oxidd-0.13.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:d375110dc2354ee467d9169fbe1d5a88f2d0a02a6878c7ca383a9bee645aa0fc", size = 549928, upload-time = "2026-09-28T19:30:47.613Z" },
+    { url = "https://files.pythonhosted.org/packages/aa/6b/1dda08070225ac3b8b419193f1232b58870de3e7d84159254977e0533692/oxidd-0.13.0-cp314-cp314t-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:d4810a5422236b55e9ffae7e7d3887ca9ec38136bd051fb6891589be4c4005a4", size = 577987, upload-time = "2026-09-28T19:30:49.382Z" },
+    { url = "https://files.pythonhosted.org/packages/1b/b5/5000bce81a5291e171d01528ea707a7586c6410a3caee949e240cc6c32b8/oxidd-0.13.0-cp314-cp314t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:a315a124c27b9da7242e6827a64328c757debeb2992c2c01714400a820b11649", size = 603668, upload-time = "2026-09-28T19:30:50.62Z" },
+    { url = "https://files.pythonhosted.org/packages/d0/2c/1fabe0b76da6d630fd097da1dbb18669e0826eb7a87b21c307be47bd408d/oxidd-0.13.0-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:df64517ca760e95be0586493f512d7681de90882617ec710e16eab756f9cff8d", size = 575212, upload-time = "2026-09-28T19:30:51.934Z" },
+    { url = "https://files.pythonhosted.org/packages/6f/45/9f62bf1179cc58f234772875546fd929899cf5ee5774955cf7dc625844db/oxidd-0.13.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:c2364d468c0d92101e7902cb14d99761be6961b67f9cf95215feec0ac91a73e1", size = 601571, upload-time = "2026-09-28T19:30:53.44Z" },
+    { url = "https://files.pythonhosted.org/packages/45/1f/ca3281b011cfb5834c4f649a4e0df7ea56ef521af52ba021f1a8f2c69535/oxidd-0.13.0-cp314-cp314t-win_amd64.whl", hash = "sha256:0fefc4dde428bb8d72230348b2f75035088779621ca6bf80b99ad050e9d26227", size = 463353, upload-time = "2026-09-28T19:30:54.969Z" },
+    { url = "https://files.pythonhosted.org/packages/aa/87/7c9db2e869d327044fe2fe7615756a659c93f4cd000226e4f8480156ff56/oxidd-0.13.0-cp314-cp314t-win_arm64.whl", hash = "sha256:0e76dc8a238d56f740db4266dfe56c5cbec1f7933a75b08b31faf86232d3d066", size = 435177, upload-time = "2026-09-28T19:30:56.238Z" },
+    { url = "https://files.pythonhosted.org/packages/8c/3f/601d738c3bf017280084a66df5a692681ba4bfa074d713026b799b95a44f/oxidd-0.13.0-cp39-abi3-macosx_10_12_x86_64.whl", hash = "sha256:bc33728cdbba268027d8e27de4631a88e83ce0b45aca0f0dc293030794e0c882", size = 603376, upload-time = "2026-09-28T19:30:57.497Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/62/76a5f15214f5007f6682f9b4c072034955a4c115644f0131a93df6b39a7e/oxidd-0.13.0-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:167cbd7e240135c677971d27f16014618e58134acbcb988091fe8c9848f4eb15", size = 566311, upload-time = "2026-09-28T19:30:58.929Z" },
+    { url = "https://files.pythonhosted.org/packages/fd/f9/31e3012affcc4e92f45da529b4548dd85157dd98a95b154bb81baf903b6a/oxidd-0.13.0-cp39-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:bf31d2c6b06701d730a646635c9bc07e5e00e8fcc6c99addd6152964ef0094e8", size = 583852, upload-time = "2026-09-28T19:31:00.115Z" },
+    { url = "https://files.pythonhosted.org/packages/73/82/691c754928de1e44ea1321f54a15b804b82a8931371b3b7769a1b39962d1/oxidd-0.13.0-cp39-abi3-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:318bc01aa94149f6ca3fd8abf0b87b403f04bc9a6d5c36a88a17c037df8546e7", size = 595798, upload-time = "2026-09-28T19:31:01.679Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/f1/ed635fd22a145e643ff296576cecde306145280a566df0394591b7e0ef67/oxidd-0.13.0-cp39-abi3-manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:0616ecc7da17e20bab3307807ef74c1f83974281185b04da61ff789f46868656", size = 677874, upload-time = "2026-09-28T19:31:03.071Z" },
+    { url = "https://files.pythonhosted.org/packages/24/51/c47bb01937d889d94072dc1cceff86d1f78b93afbbb67adeeecd893027bb/oxidd-0.13.0-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:963a51f68be544643b69006eeff4abb7b8039680aac0eb0e68a365955cc6f50e", size = 609876, upload-time = "2026-09-28T19:31:04.453Z" },
+    { url = "https://files.pythonhosted.org/packages/e2/17/24bf97b47b3c3564863aa5d33312a7b33ea327b8884f376ad9ad128bb02f/oxidd-0.13.0-cp39-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:0b42cd6e948cf5cc1578095694031a379012859260b27a34c941cc86925105a8", size = 581552, upload-time = "2026-09-28T19:31:06.17Z" },
+    { url = "https://files.pythonhosted.org/packages/15/15/83c8001fe29a47536b9204afe72b0dbe7221b5d62be11602a09f171413f5/oxidd-0.13.0-cp39-abi3-musllinux_1_2_armv7l.whl", hash = "sha256:dbe23916eb53f3f05632fac639e4d7615aa596c6ca5fe6d9f5d7503e377c7342", size = 594084, upload-time = "2026-09-28T19:31:07.456Z" },
+    { url = "https://files.pythonhosted.org/packages/6f/aa/e2f0df0a1889f4990b3fcfc2c1bc6fa6d771b51d6b37307304a12e98eca0/oxidd-0.13.0-cp39-abi3-musllinux_1_2_i686.whl", hash = "sha256:a62e06490912d460fd8a8886d7604fadc3c71cdae4c7e651e600e1c97540d178", size = 645850, upload-time = "2026-09-28T19:31:08.834Z" },
+    { url = "https://files.pythonhosted.org/packages/8d/ad/84bd24da7da762ef1c9a0bb543b5a0f40ddb6c9b6c96327024ce42b958ee/oxidd-0.13.0-cp39-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:a538920e5d4f48668bb1127a6bd40f11df73fa94cd1ee3e5888df8b191bb7196", size = 608242, upload-time = "2026-09-28T19:31:10.266Z" },
+    { url = "https://files.pythonhosted.org/packages/64/12/562759a02bca8125f36116e31c2981d3f4f6085057fa152f559afdc66b2d/oxidd-0.13.0-cp39-abi3-win_amd64.whl", hash = "sha256:8668643e7a62e93b5869ec0582eaad2ab6ff93cdaa1d9abd3a8dae23f738da67", size = 469605, upload-time = "2026-09-28T19:31:11.618Z" },
+    { url = "https://files.pythonhosted.org/packages/be/45/3b8b44b81761f2f7e6e82dffe720514bd164c1d0bd45cce9a4231257019d/oxidd-0.13.0-cp39-abi3-win_arm64.whl", hash = "sha256:b1fffe64d418abd56f4d758b581aa81f39beacff87cd9c967a2fd03b08dcfcc3", size = 440238, upload-time = "2026-09-28T19:31:13.186Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/4c/6f6abc4cedffdcc7ccf2657e00fe83afe81244e057e631762951ab0ce300/oxidd-0.13.0-pp311-pypy311_pp73-manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:8ccf53a333fe8531d37f7beca8779387e375b2e3b1d85aed917e1f99b920c4c0", size = 678482, upload-time = "2026-09-28T19:31:14.558Z" },
+    { url = "https://files.pythonhosted.org/packages/ea/5c/d21a109316869a995594c35d55b837af7fd8db77070991bb44361ff2e33d/oxidd-0.13.0-pp311-pypy311_pp73-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:b312c4bd62563fd4811247d9b97bdd2eb1f831134aca5cea37636576ec600b50", size = 608833, upload-time = "2026-09-28T19:31:15.799Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/de/3905601bcc58c7128636a177dad891f5f7f4f6f90fcd0225cf278b44d2c4/oxidd-0.13.0-pp311-pypy311_pp73-musllinux_1_2_aarch64.whl", hash = "sha256:7d36b386e6d87c3cbc7d7aff898e9a49d3b739c8c965f6dccb450b5950b1e449", size = 578794, upload-time = "2026-09-28T19:31:17.264Z" },
+    { url = "https://files.pythonhosted.org/packages/68/dc/e967e5bf58f06591078526f4dbb875303f0e38534cde8fe1e9fdc46c701f/oxidd-0.13.0-pp311-pypy311_pp73-musllinux_1_2_i686.whl", hash = "sha256:b1183b895e4dba9a61d2b451bbca82b65cc04f83897507e2734a0ad368d5e262", size = 644561, upload-time = "2026-09-28T19:31:18.535Z" },
+    { url = "https://files.pythonhosted.org/packages/25/74/da270f03bf31b0f14e789938f9420825e0179dce778d208fa45e1208f974/oxidd-0.13.0-pp311-pypy311_pp73-musllinux_1_2_x86_64.whl", hash = "sha256:df7b0fa1b9b1a73b9d634e376daec9b0bd3fe6f0556ff82bcf82e417773b748c", size = 606673, upload-time = "2026-09-28T19:31:19.777Z" },
+    { url = "https://files.pythonhosted.org/packages/52/3e/4b71b3d2dd48d03e62d274b044797f41d75c718cc68f8689c203de495f1a/oxidd-0.13.0-pp311-pypy311_pp80-macosx_10_12_x86_64.whl", hash = "sha256:21d3151ef9514da12dbc72ec19a67e29c635e7e4b958cddc45ab075aca782ada", size = 602056, upload-time = "2026-09-28T19:31:21.023Z" },
+    { url = "https://files.pythonhosted.org/packages/78/2e/0f717541f3e69ca2ffbd209745009aa47d675d9674fa66fc565fdb35861e/oxidd-0.13.0-pp311-pypy311_pp80-macosx_11_0_arm64.whl", hash = "sha256:5a0ce2e5760bcc32fc7fe3a29605f2eef2d07399f5a220e96b61c7cd7afa9446", size = 563330, upload-time = "2026-09-28T19:31:22.394Z" },
+    { url = "https://files.pythonhosted.org/packages/9b/ca/90cb192c786e705c7147c74b0498e26f7974bf5eaa5090e5fb687b385f36/oxidd-0.13.0-pp311-pypy311_pp80-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:cf97cf367f4768225fc95de5e049ab43f15fcc7a5690a0e752048eba684a617e", size = 581663, upload-time = "2026-09-28T19:31:23.671Z" },
+    { url = "https://files.pythonhosted.org/packages/12/cb/461d1678c46101db7c915fbf81bf4ed3370e5cdf7f3d0e13fcd406c94003/oxidd-0.13.0-pp311-pypy311_pp80-win_amd64.whl", hash = "sha256:4ada084505dbe02320f6aa855ca90d768408c31a9ea102ef25a76f0765e7b5d6", size = 469104, upload-time = "2026-09-28T19:31:24.901Z" },
+]
+
+[[package]]
 name = "packaging"
 version = "25.0"
 source = { registry = "https://pypi.org/simple" }
@@ -161,4 +205,13 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/d1/db/7ef3487e0fb0049ddb5ce41d3a49c235bf9ad299b6a25d5780a89f19230f/pytest-9.0.2.tar.gz", hash = "sha256:75186651a92bd89611d1d9fc20f0b4345fd827c41ccd5c299a868a05d70edf11", size = 1568901, upload-time = "2025-12-06T21:30:51.014Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3b/ab/b3226f0bd7cdcf710fbede2b3548584366da3b19b5021e74f5bde2a8fa3f/pytest-9.0.2-py3-none-any.whl", hash = "sha256:711ffd45bf766d5264d487b917733b453d917afd2b0ad65223959f59089f875b", size = 374801, upload-time = "2025-12-06T21:30:49.154Z" },
+]
+
+[[package]]
+name = "typing-extensions"
+version = "4.16.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/f6/cc/6253133b5bb138fc3306cebfbda2c520f545d36b5be2c7255cc528bb45d6/typing_extensions-4.16.0.tar.gz", hash = "sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5", size = 113555, upload-time = "2026-07-02T08:40:05.92Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl", hash = "sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8", size = 45571, upload-time = "2026-07-02T08:40:04.659Z" },
 ]

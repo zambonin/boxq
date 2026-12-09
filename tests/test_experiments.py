@@ -58,6 +58,18 @@ def test_variant_and_degree_landmarks():
     assert degree(lookup("AES"))["algebraic_degree"] == 7
 
 
+def test_oxidd_composite_count():
+    from boxq.experiments.oxidd import run_case
+    from boxq.paper.benchmark import paper_cases
+
+    matrix = compute(lookup("PRESENT"))
+    label, _, mask, threshold = next(case for case in paper_cases(matrix) if case[0] == "composite")
+    row = run_case(matrix, 4, "PRESENT", label, int(mask.sum()), threshold, repeats=2)
+    assert row["matches"] == int(mask.sum())
+    assert len(row["samples_us"]) == 2
+    assert row["oxidd_inner_nodes"] > 0
+
+
 def test_incomplete_large_job_is_not_reusable(tmp_path):
     write_json(
         tmp_path / "fi-0000.json",

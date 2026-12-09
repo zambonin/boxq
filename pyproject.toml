@@ -7,7 +7,7 @@ name = "boxq"
 version = "0.1.0"
 description = "Compute and query cryptanalytic tables; export TeX, CSV, or DKVP"
 requires-python = ">=3.11"
-dependencies = ["numpy==2.3.5"]
+dependencies = ["numpy==2.3.5", "oxidd==0.13.0"]
 readme = "README.txt"
 license = "BSD-2-Clause"
 license-files = ["LICENSE", "THIRD-PARTY-NOTICES.txt", "boxq/data/BOTAN-LICENSE.txt"]
