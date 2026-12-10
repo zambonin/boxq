@@ -84,6 +84,17 @@ def test_incomplete_large_job_is_not_reusable(tmp_path):
         large_records(tmp_path)
 
 
+def test_disk_samples_distinguish_existing_outputs_from_build_space(tmp_path):
+    from boxq.experiments.large import sampled_disk
+
+    (tmp_path / "prior.qnf").write_bytes(b"a" * 8192)
+    with sampled_disk(tmp_path) as disk:
+        (tmp_path / "new.qdd").write_bytes(b"b" * 1024)
+    assert disk["initial_bytes"] >= 8192
+    assert disk["peak_added_bytes"] >= 1024
+    assert disk["peak_bytes"] == max(r["bytes"] for r in disk["samples"])
+
+
 def test_old_random_experiment_is_not_reused_for_the_revised_paper(tmp_path):
     from boxq.experiments.reproduce import obtain
 
