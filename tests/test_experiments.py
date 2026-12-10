@@ -84,6 +84,43 @@ def test_incomplete_large_job_is_not_reusable(tmp_path):
         large_records(tmp_path)
 
 
+def test_old_random_experiment_is_not_reused_for_the_revised_paper(tmp_path):
+    from boxq.experiments.reproduce import obtain
+
+    write_json(
+        tmp_path / "random.json",
+        {
+            "producer": {"schema": "boxq-reproduction-v1"},
+            "seed": 1,
+            "rows": [],
+        },
+    )
+    with pytest.raises(ValueError, match="does not cover"):
+        obtain("random", tmp_path, tmp_path)
+
+
+def test_direct_access_components_for_sea():
+    from boxq.experiments.storage import rows as storage
+
+    (row,) = storage(select(("SEA",)))
+    assert (row["states"], row["add_nodes"], row["add_packed_bytes"]) == (9, 14, 18)
+    assert (row["k2tree_bytes"], row["k2raster"]["bytes"], row["entropy_bytes"]) == (11, 46, 8)
+
+
+def test_table_ratio_includes_all_six_large_samples():
+    from boxq.paper.revision import ratio_rows
+
+    large = {"Random16": {"summary": {"ratio": 4.0}}}
+    extra = {"rows": [{"ratio": n} for n in (1.0, 8.0, 5.0, 7.0, 6.0)]}
+    (row,) = ratio_rows([{"n": 16}], {"rows": []}, large, extra)
+    assert (row["random_count"], row["random_min"], row["random_median"], row["random_max"]) == (
+        6,
+        1.0,
+        5.5,
+        8.0,
+    )
+
+
 def test_archival_benchmark_sink(fake_benchmark):
     records = []
     table = measure_table4(repeats=2, records=records)

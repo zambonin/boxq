@@ -38,14 +38,16 @@ def register(sub):
     parser.add_argument("--graph", help="verified QNF graph for per-level sharing")
     parser.add_argument("--repeats", type=int, default=15)
     parser.add_argument("--cpu", type=int)
-    parser = sub.add_parser("reproduce", help="archive all nine tables and supporting experiments")
+    parser = sub.add_parser(
+        "reproduce", help="reproduce the paper tables and supporting experiments"
+    )
     parser.add_argument("--output-dir", required=True)
     parser.add_argument(
         "--small-only", action="store_true", help="explicitly omit the 16-bit experiments"
     )
     parser.add_argument("--large-results", help="reuse a fully verified large experiment directory")
     parser.add_argument(
-        "--reuse", help="reuse catalog/random/timing/present JSON from this directory"
+        "--reuse", help="reuse results from a previous run, including complete timing sets"
     )
     parser.add_argument("--repeats", type=int, default=15)
     parser.add_argument("--cpu", type=int)

@@ -149,15 +149,13 @@ def write(table, stream, *, format="tex"):
     stream.write("\\hline\n\\end{tabular}\n")
 
 
-def _present(table, stream):
+def present_body(table, stream):
     rows, blocks = table.rows, table.extra["blocks"]
     # The article's six gray levels; membership is computed from the block counts.
     frequencies = sorted(set(blocks.values()))
     shades = dict(zip(frequencies, (6, 13, 24, 36, 46, 60)))
     if len(frequencies) != len(shades):
         raise ValueError("unexpected number of PRESENT block-frequency groups")
-    stream.write("% Requires \\usepackage[table]{xcolor}. Zeros are shown as dots.\n")
-    stream.write(r"\begin{tabular}{*{16}{c}}" + "\n")
     for a, row in enumerate(rows):
         cells = []
         for b in range(16):
@@ -169,4 +167,10 @@ def _present(table, stream):
                 + (str(value) if value else r"$\cdot$")
             )
         stream.write(" & ".join(cells) + (r"\\[1pt]" if a < 15 else "") + "\n")
+
+
+def _present(table, stream):
+    stream.write("% Requires \\usepackage[table]{xcolor}. Zeros are shown as dots.\n")
+    stream.write(r"\begin{tabular}{*{16}{c}}" + "\n")
+    present_body(table, stream)
     stream.write("\\end{tabular}\n")

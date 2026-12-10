@@ -2,14 +2,47 @@
 
 import csv
 import io
+import json
 
 import pytest
 
 from boxq.core.catalog import lookup
 from boxq.core.tables import compute
+from boxq.experiments import reproduce
 from boxq.paper.examples import example_numbers
 from boxq.paper.format import write
+from boxq.paper.revision import package_rows, tex_cells
 from boxq.paper.tables import DETERMINISTIC, generate, present_blocks
+
+
+@pytest.mark.parametrize("complete", [True, False])
+def test_benchmark_reuse_keeps_a_single_run(tmp_path, monkeypatch, complete):
+    prior = tmp_path / "previous"
+    prior.mkdir()
+    kinds = ("timing", "oxidd", "ablation") if complete else ("timing",)
+    for kind in kinds:
+        record = {"producer": {"schema": "boxq-reproduction-v1"}, "origin": "previous"}
+        (prior / f"{kind}.json").write_text(json.dumps(record))
+    monkeypatch.setattr(reproduce, "execute", lambda *args, **kwargs: {"origin": "new"})
+
+    results = reproduce.benchmark_results(tmp_path, prior, repeats=1, cpu=None)
+    assert set(results) == {"timing", "oxidd", "ablation"}
+    assert {row["origin"] for row in results.values()} == {"previous" if complete else "new"}
+
+
+def test_package_ratios_use_the_matching_packed_median():
+    timing = {"rows": [
+        {"name": "AES", "query": "fixed", "packed_us": "2.000"},
+        {"name": "AES", "query": "extremal", "packed_us": "8.000"},
+    ]}
+    oxidd = {"rows": [
+        {"name": "AES", "query": "extremal", "oxidd_median_us": 4.0, "oxidd_iqr_us": 0.3},
+        {"name": "AES", "query": "fixed", "oxidd_median_us": 3.0, "oxidd_iqr_us": 0.2},
+    ]}
+    assert [tex_cells(7, row) for row in package_rows(timing, oxidd)] == [
+        ["AES: fixed input", "3.0 [0.2]", "1.50"],
+        ["AES: extremal", "4.0 [0.3]", "0.50"],
+    ]
 
 
 def test_exact_queries(small_tables):

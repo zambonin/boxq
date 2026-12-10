@@ -8,6 +8,7 @@ from pathlib import Path
 
 from ..core.catalog import data_path
 from ..paper.tables import PaperTable, generate
+from ..paper.revision import export
 from ..paper.format import write
 from ..paper.examples import example_numbers
 from .commands import execute
@@ -15,9 +16,44 @@ from .provenance import identity, write_json, digest, output_record
 from .records import read, large_records
 
 
+def obtain(kind, folder, reuse, **options):
+    prior = Path(reuse) / (kind + ".json") if reuse else None
+    if not prior or not prior.is_file():
+        return execute(kind, folder, **options)
+    data = read(prior)
+    if kind == "random":
+        counts = [(r["n"], r["count"], len(r["samples"])) for r in data["rows"]]
+        valid = data.get("seed") == 2026 and counts == [
+            (3, 40320, 40320),
+            *((n, 200, 200) for n in range(4, 10)),
+        ]
+    elif kind == "random16":
+        valid = [r["seed"] for r in data["rows"]] == list(range(2027, 2032))
+    elif kind == "position":
+        valid = (data.get("seed"), data.get("shuffles"), data.get("bases")) == (2026, 200, 1000)
+    elif kind == "catalog":
+        valid = data.get("names") == 288 and all(r.get("cells_verified") for r in data["rows"])
+    else:
+        valid = True
+    if not valid:
+        raise ValueError(f"{prior} does not cover the paper experiment; rerun without --reuse")
+    write_json(folder / (kind + ".json"), data)
+    return data
+
+
+def benchmark_results(folder, reuse, *, repeats, cpu):
+    # Table 7 divides the OxiDD median by the packed median from the same run.
+    kinds = ("timing", "oxidd", "ablation")
+    if reuse and not all((Path(reuse) / f"{kind}.json").is_file() for kind in kinds):
+        reuse = None
+    return {kind: obtain(kind, folder, reuse, repeats=repeats, cpu=cpu) for kind in kinds}
+
+
 def run(folder, *, small_only=False, large_folder=None, reuse=None, repeats=15, cpu=None):
     if small_only and large_folder:
         raise ValueError("choose --small-only or --large-results")
+    if not 1 <= repeats <= 1000:
+        raise ValueError("repeats must be 1..1000")
     folder = Path(folder).resolve()
     folder.mkdir(parents=True, exist_ok=True)
     producer = identity()
@@ -26,15 +62,18 @@ def run(folder, *, small_only=False, large_folder=None, reuse=None, repeats=15, 
 
         cpu = min(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None
     datasets = {}
-    for kind in ("catalog", "random", "timing", "present"):
-        prior = Path(reuse) / (kind + ".json") if reuse else None
-        if prior and prior.is_file():
-            datasets[kind] = read(prior)
-            write_json(folder / (kind + ".json"), datasets[kind])
-        else:
-            datasets[kind] = execute(kind, folder, repeats=repeats, cpu=cpu)
-    for kind in ("variants", "compression", "queries"):
-        datasets[kind] = execute(kind, folder)
+    for kind in ("catalog", "random", "present", "position"):
+        datasets[kind] = obtain(kind, folder, reuse, repeats=repeats, cpu=cpu)
+    datasets.update(benchmark_results(folder, reuse, repeats=repeats, cpu=cpu))
+    for kind in (
+        "variants",
+        "compression",
+        "queries",
+        "storage",
+        "cross-table",
+        "construction",
+    ):
+        datasets[kind] = execute(kind, folder, repeats=repeats, cpu=cpu)
     large = {}
     if not small_only:
         if large_folder:
@@ -44,6 +83,10 @@ def run(folder, *, small_only=False, large_folder=None, reuse=None, repeats=15, 
 
             large_folder = folder / "large"
             large = build_large(large_folder)
+        datasets["random16"] = obtain("random16", folder, reuse)
+        datasets["midori-queries"] = execute(
+            "midori-queries", folder, large_folder=large_folder, repeats=repeats, cpu=cpu
+        )
     tables = generate(
         range(1, 10),
         without_fi=small_only,
@@ -71,6 +114,7 @@ def run(folder, *, small_only=False, large_folder=None, reuse=None, repeats=15, 
         "requested_cpu": cpu,
         "catalog": {"path": str(data_path()), "sha256": digest(data_path())},
         "results": [],
+        "paper_tables": export(folder, tables, datasets, large),
     }
     for table in tables:
         outputs = []
