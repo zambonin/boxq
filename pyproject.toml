@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "boxq"
-version = "0.1.0"
+version = "0.2.0"
 description = "Compute and query cryptanalytic tables; export TeX, CSV, or DKVP"
 requires-python = ">=3.11"
 dependencies = ["numpy==2.3.5", "oxidd==0.13.0"]
